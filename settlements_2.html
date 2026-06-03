@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WEpayments — Settlements</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --purple:#4F1FE0;
+    --purple-deep:#3A12C8;
+    --purple-bright:#5B33F2;
+    --purple-soft:#F1EEFE;
+    --purple-row:#F2EFFE;
+    --ink:#16162A;
+    --ink-soft:#2A2A3C;
+    --muted:#8C90A0;
+    --muted-2:#A8ACBA;
+    --line:#ECEDF1;
+    --line-2:#E6E7EC;
+    --header-bg:#F5F6F8;
+    --badge-bg:#EEF0F3;
+    --orange-bg:#FCF4E7;
+    --orange:#F0941E;
+    --green:#1EA94C;
+    --page-bg:#FFFFFF;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+    background:var(--page-bg);
+    color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+  }
+  /* ---------- TOP NAV ---------- */
+  .nav{
+    height:64px;border-bottom:1px solid #EEF0F4;display:flex;align-items:center;
+    justify-content:space-between;padding:0 32px;background:#fff;position:sticky;top:0;z-index:40;
+  }
+  .logo{display:flex;align-items:center;gap:6px;font-weight:800;font-size:22px;color:var(--purple);}
+  .logo span{font-weight:500;color:#2B2B3A;}
+  .nav-icons{display:flex;align-items:center;gap:22px;color:var(--purple);}
+  .nav-icons svg{width:20px;height:20px;cursor:pointer;}
+  /* ---------- LAYOUT ---------- */
+  .wrap{max-width:1296px;margin:0 auto;padding:34px 32px 60px;}
+  .crumb{font-size:13px;color:var(--muted);margin-bottom:26px;}
+  .crumb b{color:#5A5E6E;font-weight:600;}
+  h1{font-size:33px;font-weight:700;margin:0 0 8px;letter-spacing:-.5px;}
+  .subtitle{font-size:15px;color:var(--muted);margin:0 0 30px;}
+  /* ---------- HERO ---------- */
+  .hero{
+    border-radius:20px;color:#fff;padding:30px 34px 30px;position:relative;overflow:hidden;
+    background:linear-gradient(108deg,#3712C4 0%,#4A1EE3 46%,#5C34F3 100%);
+    box-shadow:0 18px 40px -22px rgba(79,31,224,.55);
+  }
+  .hero .bal-label{font-size:13px;opacity:.78;font-weight:500;}
+  .hero .bal{font-size:46px;font-weight:700;letter-spacing:-1px;margin:6px 0 26px;}
+  .hero .bal .cur{font-weight:600;margin-right:8px;}
+  .brl-pill{position:absolute;top:30px;right:34px;background:rgba(255,255,255,.15);
+    border-radius:8px;font-size:11px;font-weight:600;padding:5px 10px;letter-spacing:.4px;}
+  .hero-row{display:flex;align-items:center;gap:18px;}
+  .hero-panel{
+    background:rgba(255,255,255,.12);border-radius:12px;padding:16px 22px;display:flex;
+    align-items:center;justify-content:space-between;flex:1;min-height:58px;
+  }
+  .hero-panel .t{font-size:15px;font-weight:600;}
+  .hero-panel .v{font-size:13px;opacity:.85;}
+  .hero-arrow{opacity:.85;flex:0 0 auto;}
+  .dot{width:8px;height:8px;border-radius:50%;background:#37E07B;display:inline-block;margin-right:7px;vertical-align:middle;}
+  .hero-bottom{display:flex;align-items:center;justify-content:space-between;margin-top:22px;}
+  .btn-white{
+    background:#fff;color:var(--purple);border:none;border-radius:10px;font-weight:700;
+    font-size:14px;padding:13px 20px;cursor:pointer;font-family:inherit;
+    box-shadow:0 6px 14px -6px rgba(0,0,0,.25);
+  }
+  .last-settle{font-size:13px;opacity:.82;}
+  .last-settle b{font-weight:700;opacity:1;}
+  /* ---------- TABLE CARD ---------- */
+  .panel{
+    border:1px solid var(--line);border-radius:16px;margin-top:38px;background:#fff;
+    padding:22px 22px 16px;box-shadow:0 1px 2px rgba(16,16,40,.03);
+  }
+  .toolbar{display:flex;align-items:center;gap:10px;margin-bottom:18px;}
+  .tbtn{
+    display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line-2);
+    background:#fff;border-radius:10px;padding:9px 14px;font-size:14px;font-weight:600;
+    color:var(--ink-soft);cursor:pointer;font-family:inherit;
+  }
+  .tbtn svg{width:16px;height:16px;}
+  .refresh{margin-left:auto;color:var(--purple);cursor:pointer;display:flex;}
+  .refresh svg{width:20px;height:20px;}
+  .filter-row{display:flex;gap:14px;margin-bottom:8px;align-items:stretch;}
+  .search{
+    flex:1;display:flex;align-items:center;gap:10px;border:1px solid var(--line-2);
+    border-radius:10px;padding:0 16px;height:48px;color:var(--muted-2);
+  }
+  .search svg{width:17px;height:17px;flex:0 0 auto;}
+  .search input{border:none;outline:none;font-family:inherit;font-size:14px;width:100%;color:var(--ink);background:transparent;}
+  .search input::placeholder{color:var(--muted-2);}
+  .selectbox{position:relative;}
+  .select-toggle{
+    height:48px;border:1px solid var(--line-2);border-radius:10px;background:#fff;
+    display:flex;align-items:center;gap:10px;padding:0 14px;font-size:14px;color:#6E7283;
+    cursor:pointer;font-family:inherit;white-space:nowrap;min-width:170px;justify-content:space-between;
+  }
+  .select-toggle .cap{display:flex;align-items:center;gap:8px;flex:1;}
+  .clearx{display:flex;color:#9598A6;cursor:pointer;}
+  .clearx svg{width:14px;height:14px;}
+  .select-toggle.active-val{color:var(--ink);font-weight:600;}
+  .chip{background:var(--purple);color:#fff;border-radius:20px;font-size:11px;font-weight:700;padding:2px 7px;}
+  .caret{width:14px;height:14px;flex:0 0 auto;color:#9598A6;}
+  .dropdown{
+    position:absolute;top:54px;left:0;min-width:220px;background:#fff;border:1px solid var(--line-2);
+    border-radius:12px;box-shadow:0 14px 34px -10px rgba(20,20,50,.22);padding:6px;z-index:30;display:none;
+  }
+  .dropdown.open{display:block;}
+  .opt{padding:11px 12px;border-radius:8px;font-size:14px;color:var(--ink);cursor:pointer;display:flex;align-items:center;gap:10px;}
+  .opt:hover{background:#F6F5FE;}
+  .opt .box{width:17px;height:17px;border:1.6px solid #C7C9D4;border-radius:4px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;}
+  .opt.checked .box{background:var(--purple);border-color:var(--purple);}
+  .opt.checked .box svg{width:11px;height:11px;color:#fff;}
+  /* ---------- DATA TABLE ---------- */
+  table{width:100%;border-collapse:collapse;margin-top:14px;}
+  thead th{
+    background:var(--header-bg);font-size:13px;font-weight:600;color:#8A8EA0;text-align:left;
+    padding:16px 12px;
+  }
+  thead th:first-child{border-top-left-radius:10px;border-bottom-left-radius:10px;width:54px;padding-left:20px;}
+  thead th:last-child{border-top-right-radius:10px;border-bottom-right-radius:10px;text-align:right;padding-right:20px;}
+  thead th.num{text-align:right;}
+  tbody td{padding:18px 12px;border-bottom:1px solid #F0F1F4;font-size:14px;vertical-align:middle;}
+  tbody td:first-child{padding-left:20px;width:54px;}
+  tbody td:last-child{padding-right:20px;text-align:right;color:var(--muted-2);font-size:13px;}
+  .cb{width:18px;height:18px;border:1.7px solid #CBCDD8;border-radius:5px;cursor:pointer;display:flex;align-items:center;justify-content:center;background:#fff;}
+  .cb.checked{background:var(--purple);border-color:var(--purple);}
+  .cb.checked svg{width:11px;height:11px;color:#fff;}
+  .weid{font-weight:600;color:var(--ink);}
+  .client{font-weight:600;color:var(--ink-soft);}
+  .badge{background:var(--badge-bg);border-radius:7px;font-size:12px;font-weight:600;color:#5C6070;padding:5px 12px;display:inline-block;}
+  td.bal{text-align:right;font-weight:700;color:var(--ink);}
+  th.bal-h{text-align:right;}
+  tr.selected td{background:var(--purple-row);}
+  tr.selected td:first-child{box-shadow:inset 3px 0 0 var(--purple);}
+  /* expansion */
+  tr.exp-row td{padding:0;border-bottom:1px solid #F0F1F4;background:#fff;}
+  .expander{padding:22px 20px 26px;text-align:left;}
+  .expander .lbl{font-size:14px;font-weight:700;margin-bottom:14px;display:block;}
+  .amount-line{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;margin-bottom:12px;width:62%;}
+  .amount-line .big{font-weight:600;color:var(--ink);}
+  .amount-line .pct{color:var(--muted-2);font-size:13px;}
+  input[type=range]{-webkit-appearance:none;width:62%;height:6px;border-radius:6px;background:#E7E8EE;outline:none;}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--purple);cursor:pointer;border:3px solid #fff;box-shadow:0 0 0 1px var(--purple);}
+  input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--purple);cursor:pointer;border:3px solid #fff;}
+  .range-wrap{position:relative;width:62%;height:6px;border-radius:6px;background:#E7E8EE;margin-bottom:20px;}
+  .range-fill{position:absolute;left:0;top:0;height:6px;border-radius:6px;background:var(--purple);}
+  .range-wrap input{position:absolute;top:-6px;left:0;width:100%;background:transparent;}
+  .pct-btns{display:flex;gap:14px;}
+  .pct-btn{border:1px solid var(--line-2);background:#fff;border-radius:9px;padding:11px 0;width:110px;text-align:center;font-size:13px;font-weight:700;color:#6E7283;cursor:pointer;font-family:inherit;}
+  .pct-btn.active{border-color:var(--purple);color:var(--purple);}
+  /* pagination */
+  .pager{display:flex;align-items:center;justify-content:flex-end;gap:18px;padding:22px 8px 8px;font-size:13px;color:#6E7283;}
+  .pager .mini-sel{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line-2);border-radius:8px;padding:5px 9px;font-weight:600;color:var(--ink);}
+  .pager .arrows{display:flex;gap:8px;color:#B7BAC6;}
+  .pager .arrows svg{width:18px;height:18px;cursor:pointer;}
+  /* ---------- FOOTER BAR ---------- */
+  .footbar{
+    position:fixed;left:50%;transform:translateX(-50%);bottom:22px;width:min(1296px,calc(100% - 64px));
+    background:#fff;border-radius:18px;box-shadow:0 20px 50px -14px rgba(16,16,50,.28);
+    display:flex;align-items:center;justify-content:space-between;padding:22px 30px;z-index:45;
+    border:1px solid #F0F0F5;
+  }
+  .footbar.hidden{display:none;}
+  .foot-info{font-size:14px;color:var(--muted);display:flex;gap:34px;}
+  .foot-info b{color:var(--ink);font-weight:700;}
+  .foot-actions{display:flex;gap:14px;}
+  .btn-ghost{background:#fff;border:1.5px solid var(--purple);color:var(--purple);border-radius:11px;font-weight:700;font-size:14px;padding:13px 26px;cursor:pointer;font-family:inherit;}
+  .btn-primary{background:var(--purple);border:none;color:#fff;border-radius:11px;font-weight:700;font-size:14px;padding:13px 26px;cursor:pointer;font-family:inherit;}
+  .btn-primary:hover{background:#4316cf;}
+  /* ---------- MODAL ---------- */
+  .overlay{position:fixed;inset:0;background:rgba(10,10,20,.55);z-index:60;display:none;align-items:flex-start;justify-content:center;overflow-y:auto;padding:40px 20px;}
+  .overlay.open{display:flex;}
+  .modal{background:#fff;border-radius:18px;width:1008px;max-width:100%;overflow:hidden;box-shadow:0 30px 70px -20px rgba(0,0,0,.5);}
+  .modal-head{padding:24px 30px 18px;border-bottom:1px solid #F0F1F4;}
+  .modal-head h2{margin:0 0 4px;font-size:17px;font-weight:700;}
+  .modal-head p{margin:0;font-size:13px;color:var(--muted);}
+  .modal-body{padding:26px 30px 8px;}
+  .m-hero{
+    border-radius:14px;color:#fff;padding:24px 30px;
+    background:linear-gradient(108deg,#3712C4 0%,#4A1EE3 50%,#5C34F3 100%);
+  }
+  .m-hero .l{font-size:13px;opacity:.8;}
+  .m-hero .b{font-size:36px;font-weight:700;letter-spacing:-1px;margin:5px 0 22px;}
+  .m-hero-grid{display:flex;gap:0;}
+  .m-hero-grid > div{flex:1;}
+  .m-hero-grid .k{font-size:13px;opacity:.78;margin-bottom:5px;}
+  .m-hero-grid .vv{font-size:15px;font-weight:600;}
+  .collapser{
+    border:1px solid var(--line-2);border-radius:12px;padding:18px 22px;margin-top:22px;
+    display:flex;align-items:center;justify-content:space-between;font-size:15px;color:#5A5E6E;cursor:pointer;
+  }
+  .collapser .caret{transition:transform .2s;}
+  .collapser.open .caret{transform:rotate(180deg);}
+  .sub-list{border:1px solid var(--line-2);border-top:none;border-radius:0 0 12px 12px;margin-top:-12px;display:none;overflow:hidden;}
+  .sub-list.open{display:block;}
+  .sub-item{display:grid;grid-template-columns:120px 1fr 80px 1fr 80px;align-items:center;padding:14px 22px;border-top:1px solid #F2F3F6;font-size:14px;}
+  .sub-item .id{font-weight:700;}
+  .sub-item .nm{color:var(--ink-soft);}
+  .sub-item .am{text-align:right;font-weight:600;}
+  .sub-item .co{text-align:right;color:var(--muted-2);font-size:13px;}
+  .config{border:1px solid var(--line-2);border-radius:14px;padding:24px;margin-top:22px;}
+  .config h3{margin:0 0 18px;font-size:15px;font-weight:700;}
+  .field-select{
+    border:1px solid var(--line-2);border-radius:10px;height:54px;display:flex;align-items:center;
+    justify-content:space-between;padding:0 18px;font-size:15px;color:#9598A6;cursor:pointer;position:relative;
+  }
+  .field-select.has-val{color:var(--ink);font-weight:600;}
+  .field-dd{position:absolute;top:60px;left:0;right:0;background:#fff;border:1px solid var(--line-2);border-radius:12px;box-shadow:0 14px 34px -10px rgba(20,20,50,.22);padding:6px;z-index:5;display:none;}
+  .field-dd.open{display:block;}
+  textarea{width:100%;margin-top:16px;border:1px solid var(--line-2);border-radius:10px;min-height:90px;padding:16px 18px;font-family:inherit;font-size:14px;resize:vertical;color:var(--ink);outline:none;}
+  textarea::placeholder{color:var(--muted-2);}
+  .details{border:1px solid var(--line-2);border-radius:14px;padding:24px;margin-top:18px;}
+  .details h3{margin:0 0 14px;font-size:15px;font-weight:700;}
+  .det-row{display:flex;justify-content:space-between;align-items:center;padding:14px 0;font-size:14px;color:var(--muted);border-top:1px solid #F2F3F6;}
+  .det-row:first-of-type{border-top:none;}
+  .det-row .rv{color:var(--ink);font-weight:700;}
+  .fx .rv .star{color:var(--purple);font-weight:700;}
+  .warn{display:flex;align-items:center;gap:12px;background:var(--orange-bg);border-radius:10px;padding:16px 18px;margin-top:18px;font-size:14px;color:#5A4322;}
+  .warn .ic{width:22px;height:22px;border-radius:50%;background:var(--orange);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex:0 0 auto;}
+  .modal-foot{display:flex;justify-content:flex-end;gap:14px;padding:20px 30px 26px;border-top:1px solid #F0F1F4;margin-top:18px;}
+  /* success */
+  .success{text-align:center;padding:60px 30px 80px;}
+  .success .check{width:78px;height:78px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center;margin:0 auto 26px;}
+  .success .check svg{width:40px;height:40px;color:#fff;}
+  .success h2{font-size:24px;font-weight:600;margin:0 0 12px;}
+  .success p{font-size:15px;color:var(--muted);margin:0;}
+  .modal-x{position:absolute;top:22px;right:26px;cursor:pointer;color:#9094A2;}
+  .modal-x svg{width:22px;height:22px;}
+  .sel-acc-row{display:grid;grid-template-columns:1fr 70px 1fr;align-items:center;padding:14px 22px;border-top:1px solid #F2F3F6;font-size:14px;}
+  .sel-acc-row .nm{color:var(--ink-soft);font-weight:500;}
+  .sel-acc-row .pc{color:var(--purple);font-weight:700;text-align:center;}
+  .sel-acc-row .am{color:var(--ink);font-weight:700;text-align:right;}
+
+  /* ============================================================
+     MATERIAL 3 INTERACTION FOUNDATIONS
+     States, motion & a11y only — at-rest visuals are unchanged.
+     Uses the existing WEpayments palette (no Material color tokens).
+     ============================================================ */
+  @media (prefers-reduced-motion: reduce){
+    .md-ripple{display:none!important;}
+    *{animation-duration:.001ms!important;transition-duration:.001ms!important;}
+  }
+  /* Ripple */
+  .md-ripple{position:absolute;border-radius:50%;transform:scale(0);pointer-events:none;
+    background:currentColor;opacity:.16;animation:md-ripple .5s cubic-bezier(.2,0,0,1) forwards;}
+  @keyframes md-ripple{to{transform:scale(1);opacity:0;}}
+  /* Ripple/state-layer containers */
+  .btn-primary,.btn-ghost,.btn-white,.tbtn,.pct-btn,.mini-sel,.refresh,.modal-x,
+  .opt,.field-dd .opt{position:relative;}
+  .btn-primary,.btn-ghost,.btn-white,.tbtn,.pct-btn,.mini-sel,.opt,.field-dd .opt{overflow:hidden;}
+  /* State layer (element's own text color = correct M3 "on-" color) */
+  .btn-primary::after,.btn-ghost::after,.btn-white::after,.tbtn::after,.pct-btn::after,
+  .refresh::after,.modal-x::after{content:"";position:absolute;inset:0;border-radius:inherit;
+    background:currentColor;opacity:0;transition:opacity .1s ease;pointer-events:none;}
+  .refresh::after,.modal-x::after{border-radius:50%;inset:-9px;}
+  .btn-primary:hover::after,.btn-ghost:hover::after,.btn-white:hover::after,.tbtn:hover::after,
+  .pct-btn:hover::after,.refresh:hover::after,.modal-x:hover::after{opacity:.08;}
+  .btn-primary:active::after,.btn-ghost:active::after,.btn-white:active::after,.tbtn:active::after,
+  .pct-btn:active::after,.refresh:active::after,.modal-x:active::after{opacity:.12;}
+  /* state layer is now the single source of truth for primary hover */
+  .btn-primary:hover{background:var(--purple);}
+  /* Disabled button state (M3) */
+  .btn-primary[disabled],.btn-ghost[disabled],.btn-white[disabled]{opacity:.38;cursor:default;pointer-events:none;}
+  /* Keyboard-only focus indicators */
+  .btn-ghost:focus-visible,.btn-white:focus-visible,.tbtn:focus-visible,.pct-btn:focus-visible,
+  .mini-sel:focus-visible,.collapser:focus-visible,.modal-x:focus-visible,.refresh:focus-visible{outline:2px solid var(--purple);outline-offset:2px;}
+  .btn-primary:focus-visible{outline:2px solid #fff;outline-offset:-4px;box-shadow:0 0 0 2px var(--purple);}
+  .pager .arrows svg:focus-visible{outline:2px solid var(--purple);outline-offset:2px;border-radius:4px;}
+  .opt:focus-visible{outline:none;}
+  /* Material outlined text field focus */
+  .search:focus-within{border-color:var(--purple);box-shadow:inset 0 0 0 1px var(--purple);}
+  textarea:focus{border-color:var(--purple);box-shadow:inset 0 0 0 1px var(--purple);}
+  .select-toggle.md-focus,.field-select.md-focus{border-color:var(--purple);box-shadow:inset 0 0 0 1px var(--purple);}
+  /* Material menu motion + elevation */
+  .dropdown,.field-dd{transform-origin:top center;}
+  .dropdown.open,.field-dd.open{animation:md-menu-in .14s cubic-bezier(.2,0,0,1);}
+  @keyframes md-menu-in{from{opacity:0;transform:scaleY(.92) translateY(-4px);}to{opacity:1;transform:none;}}
+  .opt.md-active,.field-dd .opt.md-active{background:#F1EEFE;}
+  /* Material checkbox: state-layer halo + check motion + keyboard focus */
+  .cb{position:relative;overflow:visible;transition:background .1s ease,border-color .1s ease;}
+  .cb::before{content:"";position:absolute;left:50%;top:50%;width:40px;height:40px;
+    transform:translate(-50%,-50%);border-radius:50%;background:var(--purple);
+    opacity:0;transition:opacity .1s ease;pointer-events:none;z-index:-1;}
+  .cb:hover::before{opacity:.08;}
+  .cb:focus-visible{outline:none;}
+  .cb:focus-visible::before{opacity:.12;}
+  .cb:active::before{opacity:.16;}
+  .cb svg,.opt .box svg{animation:md-check .18s cubic-bezier(.2,0,0,1);}
+  @keyframes md-check{from{transform:scale(.3);opacity:0;}to{transform:scale(1);opacity:1;}}
+  .opt .box{transition:background .1s ease,border-color .1s ease;}
+  /* Material dialog motion (scrim already present) */
+  .overlay.open .modal{animation:md-dialog-in .2s cubic-bezier(.2,0,0,1);}
+  @keyframes md-dialog-in{from{opacity:0;transform:translateY(8px) scale(.985);}to{opacity:1;transform:none;}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="crumb">Overview / Account / <b>Settlements</b></div>
+  <h1>Settlements</h1>
+  <p class="subtitle">Manage cross-border settlement operations and treasury flows</p>
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="brl-pill">BRL</div>
+    <div class="bal-label">Total Available Balance</div>
+    <div class="bal"><span class="cur">R$</span>2,847,392.50</div>
+    <div class="hero-row">
+      <div class="hero-panel">
+        <span class="t">32 Subaccounts</span>
+        <span class="v">R$ 2,847,392.50</span>
+      </div>
+      <span class="hero-arrow">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </span>
+      <div class="hero-panel">
+        <span class="t">Settlement Status</span>
+        <span class="v"><span class="dot"></span>Ready to settle</span>
+      </div>
+    </div>
+    <div class="hero-bottom">
+      <button class="btn-white" onclick="openFull()">Settle full balance</button>
+      <div class="last-settle">Last settlement: <b>Today, 09:23 AM</b></div>
+    </div>
+  </div>
+
+  <!-- TABLE PANEL -->
+  <div class="panel">
+    <div class="toolbar">
+      <button class="tbtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filters
+      </button>
+      <button class="tbtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="16" rx="1"/><rect x="17" y="4" width="4" height="16" rx="1"/></svg>Columns
+      </button>
+      <span class="refresh">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
+      </span>
+    </div>
+
+    <div class="filter-row">
+      <div class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>
+        <input type="text" id="searchInput" oninput="renderTable()" placeholder="Search Clients, WE ID...">
+      </div>
+      <div class="selectbox">
+        <div class="select-toggle" onclick="toggleDD('subDD')">
+          <span class="cap" id="subCap">Subaccounts</span>
+          <svg class="caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </div>
+        <div class="dropdown" id="subDD"></div>
+      </div>
+      <div class="selectbox">
+        <div class="select-toggle" onclick="toggleDD('sortDD')">
+          <span class="cap" id="sortCap">Sort by balance</span>
+          <span id="sortClear" class="clearx" style="display:none" onclick="clearSort(event)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </span>
+          <svg class="caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </div>
+        <div class="dropdown" id="sortDD">
+          <div class="opt" onclick="setSort('highest')">Highest balance first</div>
+          <div class="opt" onclick="setSort('lowest')">Lowest balance first</div>
+          <div class="opt" onclick="setSort('recent')">Recently updated</div>
+        </div>
+      </div>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th><div class="cb" id="cbAll" role="checkbox" tabindex="0" aria-checked="false" aria-label="Select all rows" onclick="toggleAll()"></div></th>
+          <th>WE ID</th><th>Client</th><th>Currency</th><th class="bal-h">Available Balance</th><th>Last Activity</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+
+    <div class="pager">
+      <span>Linhas por página</span>
+      <span class="mini-sel">8 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></span>
+      <span>1-5 of 10</span>
+      <span class="arrows">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+      </span>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER BAR -->
+<div class="footbar hidden" id="footbar">
+  <div class="foot-info">
+    <span>Selected Accounts: <b id="footCount">1 account</b></span>
+    <span>Total Settlement Amount: <b id="footTotal">R$0.00</b></span>
+  </div>
+  <div class="foot-actions">
+    <button class="btn-ghost" onclick="clearSelection()">Cancel</button>
+    <button class="btn-primary" onclick="openSplit()">Settle Selected Accounts</button>
+  </div>
+</div>
+
+<!-- FULL BALANCE MODAL -->
+<div class="overlay" id="fullOverlay">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>Settlement Summary</h2>
+      <p>Review the details before confirming your settlement operation.</p>
+    </div>
+    <div class="modal-body">
+      <div class="m-hero">
+        <div class="l">Total Available Balance</div>
+        <div class="b">R$ 2,847,392.50</div>
+        <div class="m-hero-grid">
+          <div><div class="k">Subaccounts</div><div class="vv">8 accounts</div></div>
+          <div><div class="k">Settlement Currency</div><div class="vv">BRL (Primary)</div></div>
+          <div><div class="k">Processing Time</div><div class="vv">~24 hours</div></div>
+        </div>
+      </div>
+
+      <div class="collapser" onclick="toggleSubs(this)">
+        <span>Included Subaccounts (8)</span>
+        <svg class="caret" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="sub-list" id="fullSubs"></div>
+
+      <div class="config">
+        <h3>Settlement Configuration</h3>
+        <div class="field-select" id="fullCurSel" onclick="toggleCur('full')">
+          <span id="fullCurLabel">Destination Currency</span>
+          <svg class="caret" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+          <div class="field-dd" id="fullCurDD"></div>
+        </div>
+        <textarea id="fullNotes" placeholder="Add settlement instructions or notes (Optional)"></textarea>
+      </div>
+
+      <div class="details">
+        <h3 style="display:none"></h3>
+        <div class="det-row"><span>Estimated Arrival</span><span class="rv">Tomorrow, May 27, 2026</span></div>
+        <div class="det-row fx"><span>FX Conversion</span><span class="rv" id="fullFx">BRL → <span class="star">*Select currency</span></span></div>
+      </div>
+
+      <div class="warn">
+        <span class="ic">i</span>
+        <span>Full balance settlements cannot be partially reversed after processing.</span>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-ghost" onclick="closeAll()">Cancel</button>
+      <button class="btn-primary" onclick="openSuccess('full')">Confirm Full Settlement</button>
+    </div>
+  </div>
+</div>
+
+<!-- SPLIT MODAL -->
+<div class="overlay" id="splitOverlay">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>Split Settlement Summary</h2>
+      <p id="splitSub">Review the split settlement for (1) selected accounts before confirming.</p>
+    </div>
+    <div class="modal-body">
+      <div class="m-hero">
+        <div class="l">Total Available Balance</div>
+        <div class="b" id="splitTotal">R$ 0,00</div>
+        <div class="m-hero-grid">
+          <div><div class="k">Subaccounts</div><div class="vv" id="splitAccCount">1 account</div></div>
+          <div><div class="k">Settlement Currency</div><div class="vv">BRL (Primary)</div></div>
+          <div><div class="k">Processing Time</div><div class="vv">~24 hours</div></div>
+        </div>
+      </div>
+
+      <div class="collapser" onclick="toggleSplitSubs(this)">
+        <span id="splitSelLabel">Selected Accounts (1)</span>
+        <svg class="caret" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="sub-list" id="splitSubs"></div>
+
+      <div class="config">
+        <h3>Settlement Configuration</h3>
+        <div class="field-select" id="splitCurSel" onclick="toggleCur('split')">
+          <span id="splitCurLabel">Destination Currency</span>
+          <svg class="caret" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+          <div class="field-dd" id="splitCurDD"></div>
+        </div>
+        <textarea id="splitNotes" placeholder="Add settlement instructions or notes (Optional)"></textarea>
+      </div>
+
+      <div class="details">
+        <div class="det-row"><span>Estimated Arrival</span><span class="rv">Tomorrow, May 27, 2026</span></div>
+        <div class="det-row fx"><span>FX Conversion</span><span class="rv" id="splitFx">BRL → <span class="star">*Select currency</span></span></div>
+      </div>
+
+      <div class="warn">
+        <span class="ic">i</span>
+        <span>Split settlements cannot be partially reversed after processing.</span>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-ghost" onclick="closeAll()">Cancel</button>
+      <button class="btn-primary" onclick="openSuccess('split')">Confirm Settlement</button>
+    </div>
+  </div>
+</div>
+
+<!-- SUCCESS MODAL -->
+<div class="overlay" id="successOverlay">
+  <div class="modal" style="position:relative;">
+    <div class="modal-x" onclick="closeAll(); clearSelection();">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </div>
+    <div class="success">
+      <div class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></div>
+      <h2>Settlement Confirmed</h2>
+      <p id="successMsg">Your full balance settlement has been initiated successfully.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ------------- DATA ------------- */
+const ROWS = [
+  {id:'WE-47382', client:'Atlas Capital',     bal:284520.50,  balStr:'R$284,520.50',     act:'2 min ago',  mins:2},
+  {id:'WE-51293', client:'Vertex Group',      bal:456780.25,  balStr:'R$456,780.25',     act:'12 min ago', mins:12},
+  {id:'WE-39847', client:'Summit Partners',   bal:1250000.00, balStr:'R$1,250,000.00',   act:'5 min ago',  mins:5},
+  {id:'WE-52840', client:'Crestview Holdings',bal:975300.75,  balStr:'R$975,300.75',     act:'8 min ago',  mins:8},
+  {id:'WE-48220', client:'Blue Horizon',      bal:634120.10,  balStr:'R$634,120.10',     act:'1 min ago',  mins:1},
+  {id:'WE-45991', client:'Nexus Ventures',    bal:8950000.00, balStr:'R$R$89,50,000.00', act:'15 min ago', mins:15},
+  {id:'WE-50502', client:'Pinnacle Equity',   bal:450200.00,  balStr:'R$450,200.00',     act:'3 min ago',  mins:3},
+  {id:'WE-49988', client:'Solaris Fund',      bal:720350.75,  balStr:'R$720,350.75',     act:'7 min ago',  mins:7},
+];
+const INCLUDED = [
+  ['WE-47382','Atlas Capital','R$284,520.50'],['WE-51293','Vertex Group','R$456,780.25'],
+  ['WE-39201','Nimbus Works','R$89,450.00'],['WE-62847','Lumen Trust','R$125,690.80'],
+  ['WE-18456','Orbit & Co','R$567,230.45'],['WE-73921','Helix Network','R$892,340.75'],
+  ['WE-44502','Prism Ventures','R$234,890.30'],['WE-91238','Quantum Labs','R$445,670.90'],
+];
+const CURRENCIES = ['USD','EUR','Stablecoin','Crypto'];
+const fmt = n => 'R$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+
+/* selection state keyed by row id (survives filtering/sorting) */
+const rowState = {};
+ROWS.forEach(r=>rowState[r.id]={sel:false,pct:75});
+let fullCur='', splitCur='';
+const subSel = new Set();   // selected subaccounts (filter)
+let sortMode = '';          // '', 'highest', 'lowest', 'recent'
+
+/* ------------- VISIBLE ROWS (search + subaccounts + sort) ------------- */
+function visibleRows(){
+  const q=(document.getElementById('searchInput')?.value||'').trim().toLowerCase();
+  let rows=ROWS.filter(r=>{
+    if(subSel.size && !subSel.has(r.id)) return false;
+    if(q && !(r.client.toLowerCase().includes(q)||r.id.toLowerCase().includes(q))) return false;
+    return true;
+  });
+  if(sortMode==='highest') rows=[...rows].sort((a,b)=>b.bal-a.bal);
+  else if(sortMode==='lowest') rows=[...rows].sort((a,b)=>a.bal-b.bal);
+  else if(sortMode==='recent') rows=[...rows].sort((a,b)=>a.mins-b.mins);
+  return rows;
+}
+
+/* ------------- RENDER TABLE ------------- */
+const tbody = document.getElementById('tbody');
+function renderTable(){
+  tbody.innerHTML='';
+  const rows=visibleRows();
+  rows.forEach(r=>{
+    const st=rowState[r.id];
+    const tr=document.createElement('tr');
+    if(st.sel) tr.className='selected';
+    tr.innerHTML=`
+      <td><div class="cb ${st.sel?'checked':''}" role="checkbox" tabindex="0" aria-checked="${st.sel}" aria-label="Select ${r.id}" onclick="toggleRow('${r.id}')">${st.sel?check():''}</div></td>
+      <td class="weid">${r.id}</td>
+      <td class="client">${r.client}</td>
+      <td><span class="badge">BRL</span></td>
+      <td class="bal">${r.balStr}</td>
+      <td>${r.act}</td>`;
+    tbody.appendChild(tr);
+    if(st.sel){
+      const amt=r.bal*st.pct/100;
+      const ex=document.createElement('tr');
+      ex.className='exp-row';
+      ex.innerHTML=`<td colspan="6"><div class="expander">
+        <div class="lbl">Settlement Amount</div>
+        <div class="amount-line"><span class="big">${fmt(amt)}</span><span class="pct">${st.pct}% of ${r.balStr.replace(/^R\$R\$/,'R$')}</span></div>
+        <div class="range-wrap">
+          <div class="range-fill" style="width:${st.pct}%"></div>
+          <input type="range" min="0" max="100" value="${st.pct}" oninput="setPct('${r.id}',this.value)">
+        </div>
+        <div class="pct-btns">
+          ${[25,50,75,100].map(p=>`<div class="pct-btn ${st.pct==p?'active':''}" onclick="setPct('${r.id}',${p})">${p}%</div>`).join('')}
+        </div>
+      </div></td>`;
+      tbody.appendChild(ex);
+    }
+  });
+  syncSelectAll();
+  updateFooter();
+}
+function check(){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg>';}
+
+function toggleRow(id){rowState[id].sel=!rowState[id].sel; renderTable();}
+function setPct(id,p){rowState[id].pct=Number(p); renderTable();}
+function toggleAll(){
+  const vis=visibleRows();
+  const all=vis.length>0 && vis.every(r=>rowState[r.id].sel);
+  vis.forEach(r=>rowState[r.id].sel=!all);
+  renderTable();
+}
+function syncSelectAll(){
+  const vis=visibleRows();
+  const all=vis.length>0 && vis.every(r=>rowState[r.id].sel);
+  const cb=document.getElementById('cbAll');
+  cb.classList.toggle('checked',all);
+  cb.setAttribute('aria-checked', all ? 'true':'false');
+  cb.innerHTML=all?check():'';
+}
+function clearSelection(){Object.values(rowState).forEach(s=>s.sel=false); renderTable();}
+
+function selectedRows(){return ROWS.filter(r=>rowState[r.id].sel);}
+function selectedTotal(){return selectedRows().reduce((t,r)=>t+r.bal*rowState[r.id].pct/100,0);}
+
+function updateFooter(){
+  const sel=selectedRows();
+  const bar=document.getElementById('footbar');
+  if(sel.length===0){bar.classList.add('hidden');return;}
+  bar.classList.remove('hidden');
+  document.getElementById('footCount').textContent = sel.length+' account'+(sel.length>1?'s':'');
+  document.getElementById('footTotal').textContent = fmt(selectedTotal());
+}
+
+/* ------------- DROPDOWNS (filter row) ------------- */
+function toggleDD(id){
+  document.querySelectorAll('.dropdown').forEach(d=>{if(d.id!==id)d.classList.remove('open');});
+  document.getElementById(id).classList.toggle('open');
+}
+const SORT_LABEL={highest:'Highest balance first',lowest:'Lowest balance first',recent:'Recently updated'};
+function setSort(mode){
+  sortMode=mode;
+  const cap=document.getElementById('sortCap');
+  cap.textContent=SORT_LABEL[mode];
+  cap.parentElement.classList.add('active-val');
+  document.getElementById('sortClear').style.display='flex';
+  toggleDD('sortDD');
+  renderTable();
+}
+function clearSort(e){
+  e.stopPropagation();
+  sortMode='';
+  const cap=document.getElementById('sortCap');
+  cap.textContent='Sort by balance';
+  cap.parentElement.classList.remove('active-val');
+  document.getElementById('sortClear').style.display='none';
+  renderTable();
+}
+
+/* Subaccounts multi-select -> filters the table */
+const subDD=document.getElementById('subDD');
+ROWS.forEach(r=>{
+  const o=document.createElement('div');o.className='opt';
+  o.innerHTML=`<span class="box"></span>${r.client}`;
+  o.onclick=()=>{
+    if(subSel.has(r.id)){subSel.delete(r.id);o.classList.remove('checked');o.querySelector('.box').innerHTML='';}
+    else{subSel.add(r.id);o.classList.add('checked');o.querySelector('.box').innerHTML=check();}
+    const cap=document.getElementById('subCap');
+    cap.textContent = subSel.size ? `Subaccounts (${subSel.size})` : 'Subaccounts';
+    cap.parentElement.classList.toggle('active-val',subSel.size>0);
+    renderTable();
+  };
+  subDD.appendChild(o);
+});
+
+document.addEventListener('click',e=>{
+  if(!e.target.closest('.selectbox')) document.querySelectorAll('.dropdown').forEach(d=>d.classList.remove('open'));
+  if(!e.target.closest('.field-select')) document.querySelectorAll('.field-dd').forEach(d=>d.classList.remove('open'));
+});
+
+/* ------------- CURRENCY SELECT (modals) ------------- */
+function buildCurDD(which){
+  const dd=document.getElementById(which+'CurDD');
+  dd.innerHTML='';
+  CURRENCIES.forEach(c=>{
+    const o=document.createElement('div');o.className='opt';o.textContent=c;
+    o.onclick=(e)=>{e.stopPropagation(); setCur(which,c); dd.classList.remove('open');};
+    dd.appendChild(o);
+  });
+}
+buildCurDD('full'); buildCurDD('split');
+function toggleCur(which){
+  document.querySelectorAll('.field-dd').forEach(d=>d.classList.remove('open'));
+  document.getElementById(which+'CurDD').classList.toggle('open');
+}
+function setCur(which,c){
+  if(which==='full'){fullCur=c;}else{splitCur=c;}
+  const lbl=document.getElementById(which+'CurLabel');
+  lbl.textContent=c; document.getElementById(which+'CurSel').classList.add('has-val');
+  document.getElementById(which+'Fx').innerHTML='BRL → '+c;
+}
+
+/* ------------- COLLAPSERS ------------- */
+function toggleSubs(el){el.classList.toggle('open');document.getElementById('fullSubs').classList.toggle('open');}
+function toggleSplitSubs(el){el.classList.toggle('open');document.getElementById('splitSubs').classList.toggle('open');}
+
+function renderIncluded(){
+  const c=document.getElementById('fullSubs');c.innerHTML='';
+  INCLUDED.forEach(x=>{
+    const d=document.createElement('div');d.className='sub-item';
+    d.innerHTML=`<span class="id">${x[0]}</span><span class="nm">${x[1]}</span><span class="badge">BRL</span><span class="am">${x[2]}</span><span class="co">Brazil</span>`;
+    c.appendChild(d);
+  });
+}
+renderIncluded();
+
+/* ------------- MODAL FLOWS ------------- */
+function openFull(){closeAll(); document.getElementById('fullOverlay').classList.add('open');}
+function openSplit(){
+  closeAll();
+  const sel=selectedRows();
+  document.getElementById('splitSub').textContent=`Review the split settlement for (${sel.length}) selected accounts before confirming.`;
+  document.getElementById('splitTotal').textContent=fmt(selectedTotal());
+  document.getElementById('splitAccCount').textContent=sel.length+' account'+(sel.length>1?'s':'');
+  document.getElementById('splitSelLabel').textContent=`Selected Accounts (${sel.length})`;
+  // build selected list
+  const list=document.getElementById('splitSubs');list.innerHTML='';
+  sel.forEach(r=>{
+    const pct=rowState[r.id].pct; const amt=r.bal*pct/100;
+    const d=document.createElement('div');d.className='sel-acc-row';
+    d.innerHTML=`<span class="nm">${r.client}</span><span class="pc">${pct}%</span><span class="am">${fmt(amt)}</span>`;
+    list.appendChild(d);
+  });
+  // reset currency display for split based on stored splitCur
+  if(splitCur){document.getElementById('splitCurLabel').textContent=splitCur;document.getElementById('splitCurSel').classList.add('has-val');document.getElementById('splitFx').innerHTML='BRL → '+splitCur;}
+  document.getElementById('splitOverlay').classList.add('open');
+}
+function openSuccess(type){
+  closeAll();
+  document.getElementById('successMsg').textContent = type==='full'
+    ? 'Your full balance settlement has been initiated successfully.'
+    : 'Your split settlement has been initiated successfully.';
+  document.getElementById('successOverlay').classList.add('open');
+}
+function closeAll(){document.querySelectorAll('.overlay').forEach(o=>o.classList.remove('open'));}
+
+document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)closeAll();}));
+
+renderTable();
+
+/* ============================================================
+   MATERIAL 3 INTERACTION BEHAVIORS
+   ============================================================ */
+
+/* --- Ripple --- */
+const RIPPLE_SEL='.btn-primary,.btn-ghost,.btn-white,.tbtn,.pct-btn,.mini-sel,.refresh,.modal-x,.opt';
+document.addEventListener('pointerdown',e=>{
+  const el=e.target.closest(RIPPLE_SEL);
+  if(!el||el.hasAttribute('disabled')) return;
+  const rect=el.getBoundingClientRect();
+  const size=Math.max(rect.width,rect.height)*2;
+  const r=document.createElement('span');
+  r.className='md-ripple';
+  r.style.width=r.style.height=size+'px';
+  r.style.left=(e.clientX-rect.left-size/2)+'px';
+  r.style.top=(e.clientY-rect.top-size/2)+'px';
+  el.appendChild(r);
+  setTimeout(()=>r.remove(),520);
+});
+
+/* --- Material checkbox: keyboard (Space/Enter) --- */
+document.addEventListener('keydown',e=>{
+  const cb=e.target.closest && e.target.closest('.cb');
+  if(cb && (e.key===' '||e.key==='Enter')){ e.preventDefault(); cb.click(); }
+});
+
+/* --- Material menus: ARIA roles + keyboard navigation --- */
+function enhanceMenu(toggle, menu){
+  if(!toggle||!menu) return;
+  toggle.setAttribute('role','button');
+  toggle.setAttribute('aria-haspopup','listbox');
+  toggle.setAttribute('aria-expanded','false');
+  if(!toggle.hasAttribute('tabindex')) toggle.setAttribute('tabindex','0');
+  menu.setAttribute('role','listbox');
+  const opts=()=>[...menu.querySelectorAll('.opt')];
+  opts().forEach((o,i)=>{o.setAttribute('role','option');o.id=o.id||(menu.id+'-opt-'+i);o.setAttribute('tabindex','-1');});
+  const isOpen=()=>menu.classList.contains('open');
+  let active=-1;
+  function paint(){opts().forEach((o,i)=>o.classList.toggle('md-active',i===active));
+    const cur=opts()[active]; toggle.setAttribute('aria-activedescendant',cur?cur.id:'');}
+  function sync(){toggle.setAttribute('aria-expanded',isOpen()?'true':'false'); if(!isOpen()){active=-1;paint();}}
+  toggle.addEventListener('focus',()=>toggle.classList.add('md-focus'));
+  toggle.addEventListener('blur',()=>toggle.classList.remove('md-focus'));
+  new MutationObserver(sync).observe(menu,{attributes:true,attributeFilter:['class']});
+  toggle.addEventListener('keydown',e=>{
+    const list=opts();
+    if(!isOpen()){
+      if(['ArrowDown','ArrowUp','Enter',' '].includes(e.key)){e.preventDefault();toggle.click();active=e.key==='ArrowUp'?list.length-1:0;paint();}
+      return;
+    }
+    if(e.key==='ArrowDown'){e.preventDefault();active=Math.min(list.length-1,active+1);paint();}
+    else if(e.key==='ArrowUp'){e.preventDefault();active=Math.max(0,active-1);paint();}
+    else if(e.key==='Home'){e.preventDefault();active=0;paint();}
+    else if(e.key==='End'){e.preventDefault();active=list.length-1;paint();}
+    else if(e.key==='Enter'||e.key===' '){e.preventDefault();if(list[active])list[active].click();}
+    else if(e.key==='Escape'||e.key==='Tab'){if(isOpen()){menu.classList.remove('open');toggle.setAttribute('aria-expanded','false');}}
+  });
+  menu.querySelectorAll('.opt').forEach(o=>o.addEventListener('pointermove',()=>{active=opts().indexOf(o);paint();}));
+  sync();
+}
+['subDD','sortDD'].forEach(id=>{const m=document.getElementById(id);enhanceMenu(m.previousElementSibling,m);});
+['fullCurDD','splitCurDD'].forEach(id=>{const m=document.getElementById(id);enhanceMenu(m.parentElement,m);});
+
+/* --- Material text field focus rings for modal selects --- */
+['fullCurSel','splitCurSel'].forEach(id=>{
+  const el=document.getElementById(id);
+  el.addEventListener('focus',()=>el.classList.add('md-focus'));
+  el.addEventListener('blur',()=>el.classList.remove('md-focus'));
+});
+
+/* --- Material dialog: aria, focus trap, ESC, restore focus --- */
+let lastTrigger=null;
+const FOCUSABLE='button,[href],input,textarea,[tabindex]:not([tabindex="-1"]),[role="button"],[role="checkbox"]';
+function openOverlay(elId){
+  lastTrigger=document.activeElement;
+  const ov=document.getElementById(elId);
+  const modal=ov.querySelector('.modal');
+  modal.setAttribute('role','dialog');
+  modal.setAttribute('aria-modal','true');
+  setTimeout(()=>{const f=modal.querySelector(FOCUSABLE); if(f)f.focus();},30);
+}
+['openFull','openSplit','openSuccess'].forEach(fn=>{
+  const orig=window[fn];
+  window[fn]=function(...a){orig.apply(this,a);
+    openOverlay(fn==='openFull'?'fullOverlay':fn==='openSplit'?'splitOverlay':'successOverlay');};
+});
+const origCloseAll=window.closeAll;
+window.closeAll=function(){origCloseAll(); if(lastTrigger&&lastTrigger.focus){lastTrigger.focus();lastTrigger=null;}};
+document.addEventListener('keydown',e=>{
+  const ov=[...document.querySelectorAll('.overlay.open')][0];
+  if(!ov) return;
+  if(e.key==='Escape'){e.preventDefault();closeAll();return;}
+  if(e.key==='Tab'){
+    const f=[...ov.querySelectorAll(FOCUSABLE)].filter(x=>x.offsetParent!==null);
+    if(!f.length) return;
+    const first=f[0], last=f[f.length-1];
+    if(e.shiftKey && document.activeElement===first){e.preventDefault();last.focus();}
+    else if(!e.shiftKey && document.activeElement===last){e.preventDefault();first.focus();}
+  }
+});
+</script>
+</body>
+</html>
